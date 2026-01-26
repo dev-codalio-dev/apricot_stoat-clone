@@ -21,5 +21,14 @@ Rhino.setup do |config|
 
   # The list of resources exposed in the API
   config.resources += [ "User", "Account" ]
-  config.resources += ["Organization", "UsersRole", "Role", "UsersRoleInvite"]
+  config.resources += [ "Organization", "UsersRole", "Role", "UsersRoleInvite" ]
+  config.resources += [ "Teacher" ]
+  config.resources += [ "Musician" ]
+  config.resources += [ "Post" ]
+  config.resources += [ "Media" ]
+  config.resources += [ "PostComment" ]
+  config.resources += [ "PostLike" ]
+  config.resources += [ "Instrument" ]
+  config.resources += [ "UserInstrument" ]
+  config.resources += [ "Lesson" ]
 end

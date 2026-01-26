@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_26_191439) do
+ActiveRecord::Schema[8.0].define(version: 2026_01_26_191639) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -85,6 +85,58 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_26_191439) do
     t.index ["sluggable_type"], name: "index_friendly_id_slugs_on_sluggable_type"
   end
 
+  create_table "instruments", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "name"
+    t.string "family"
+    t.string "origin"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_instruments_on_organization_id"
+  end
+
+  create_table "lessons", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "teacher_id", null: false
+    t.bigint "organization_id", null: false
+    t.datetime "scheduled_at"
+    t.integer "duration_minutes"
+    t.string "status"
+    t.float "price"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_lessons_on_organization_id"
+    t.index ["teacher_id"], name: "index_lessons_on_teacher_id"
+    t.index ["user_id"], name: "index_lessons_on_user_id"
+  end
+
+  create_table "media", force: :cascade do |t|
+    t.bigint "post_id", null: false
+    t.bigint "organization_id", null: false
+    t.string "file_url"
+    t.string "media_type"
+    t.integer "duration"
+    t.string "mime_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_media_on_organization_id"
+    t.index ["post_id"], name: "index_media_on_post_id"
+  end
+
+  create_table "musicians", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "organization_id", null: false
+    t.string "stage_name"
+    t.text "bio"
+    t.string "genre"
+    t.string "website"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_musicians_on_organization_id"
+    t.index ["user_id"], name: "index_musicians_on_user_id"
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.string "target_type", null: false
     t.bigint "target_id", null: false
@@ -111,6 +163,42 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_26_191439) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "post_comments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "post_id", null: false
+    t.bigint "organization_id", null: false
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_post_comments_on_organization_id"
+    t.index ["post_id"], name: "index_post_comments_on_post_id"
+    t.index ["user_id"], name: "index_post_comments_on_user_id"
+  end
+
+  create_table "post_likes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "post_id", null: false
+    t.bigint "organization_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_post_likes_on_organization_id"
+    t.index ["post_id"], name: "index_post_likes_on_post_id"
+    t.index ["user_id", "post_id"], name: "index_post_likes_on_user_id_and_post_id", unique: true
+    t.index ["user_id"], name: "index_post_likes_on_user_id"
+  end
+
+  create_table "posts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "organization_id", null: false
+    t.text "caption"
+    t.string "visibility"
+    t.integer "media_count"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_posts_on_organization_id"
+    t.index ["user_id"], name: "index_posts_on_user_id"
   end
 
   create_table "roles", force: :cascade do |t|
@@ -279,6 +367,32 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_26_191439) do
     t.index ["target_type", "target_id"], name: "index_subscriptions_on_target"
   end
 
+  create_table "teachers", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "organization_id", null: false
+    t.text "bio"
+    t.float "price_per_hour"
+    t.json "availability"
+    t.text "specialties"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_teachers_on_organization_id"
+    t.index ["user_id"], name: "index_teachers_on_user_id"
+  end
+
+  create_table "user_instruments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "instrument_id", null: false
+    t.bigint "organization_id", null: false
+    t.string "proficiency"
+    t.integer "years_experience"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["instrument_id"], name: "index_user_instruments_on_instrument_id"
+    t.index ["organization_id"], name: "index_user_instruments_on_organization_id"
+    t.index ["user_id"], name: "index_user_instruments_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "provider", default: "email", null: false
     t.string "uid", default: "", null: false
@@ -341,12 +455,33 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_26_191439) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "instruments", "organizations"
+  add_foreign_key "lessons", "organizations"
+  add_foreign_key "lessons", "teachers"
+  add_foreign_key "lessons", "users"
+  add_foreign_key "media", "organizations"
+  add_foreign_key "media", "posts"
+  add_foreign_key "musicians", "organizations"
+  add_foreign_key "musicians", "users"
+  add_foreign_key "post_comments", "organizations"
+  add_foreign_key "post_comments", "posts"
+  add_foreign_key "post_comments", "users"
+  add_foreign_key "post_likes", "organizations"
+  add_foreign_key "post_likes", "posts"
+  add_foreign_key "post_likes", "users"
+  add_foreign_key "posts", "organizations"
+  add_foreign_key "posts", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "teachers", "organizations"
+  add_foreign_key "teachers", "users"
+  add_foreign_key "user_instruments", "instruments"
+  add_foreign_key "user_instruments", "organizations"
+  add_foreign_key "user_instruments", "users"
   add_foreign_key "users_role_invites", "organizations"
   add_foreign_key "users_role_invites", "roles"
   add_foreign_key "users_roles", "organizations"
